@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shubham Virat Maths - Maths Quiz</title>
+<meta name="claude:search" content="Shubham Virat Maths practice quiz in Hindi or English with 10 hard maths questions, 3 minute timer, instant green or red feedback and final score.">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1d2433;--muted:#6b7280;--green:#16a34a;--green-bg:#dcfce7;--red:#dc2626;--red-bg:#fee2e2;--accent:#2563eb;--tag:#7c3aed;--brand-bg:#111827;--brand-text:#facc15;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--green-bg:#14532d;--red-bg:#7f1d1d;--tag:#a78bfa;--brand-bg:#facc15;--brand-text:#111827;}}
+:root[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--green-bg:#14532d;--red-bg:#7f1d1d;--tag:#a78bfa;--brand-bg:#facc15;--brand-text:#111827;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;padding:env(safe-area-inset-top,0px) 12px env(safe-area-inset-bottom,0px);line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:16px 0 32px}
+h1{font-size:1.2rem;margin:8px 0 6px;text-align:center}
+.brand{text-align:center;margin:0 0 8px}
+.brand span{display:inline-block;background:var(--brand-bg);color:var(--brand-text);font-weight:800;padding:4px 14px;border-radius:99px;letter-spacing:.02em}
+.sub{text-align:center;color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.timer{text-align:center;font-size:1.5rem;font-weight:800;margin:0 0 12px;color:var(--accent);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red)}
+.bar{height:8px;background:var(--card);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar div{height:100%;width:0;background:var(--accent);transition:width .3s}
+.card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.center{text-align:center}
+.qno{font-size:.8rem;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.tag{display:inline-block;margin-left:8px;font-size:.72rem;font-weight:700;color:var(--tag);border:1px solid var(--tag);border-radius:99px;padding:1px 8px}
+.q{font-size:1.1rem;font-weight:600;margin:10px 0 16px}
+.opts{display:grid;gap:10px}
+button.opt{font:inherit;text-align:left;padding:14px 16px;border-radius:12px;border:2px solid transparent;background:var(--bg);color:var(--text);cursor:pointer;transition:transform .1s}
+button.opt:active{transform:scale(.98)}
+button.opt:disabled{cursor:default}
+button.opt.correct{background:var(--green-bg);border-color:var(--green);color:var(--green);font-weight:600}
+button.opt.wrong{background:var(--red-bg);border-color:var(--red);color:var(--red);font-weight:600}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:600;display:none}
+.msg.ok{display:block;background:var(--green-bg);color:var(--green)}
+.msg.no{display:block;background:var(--red-bg);color:var(--red)}
+.msg small{display:block;font-weight:400;color:var(--text);margin-top:4px}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:16px}
+.btn.hide,.hidden{display:none}
+.lang-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.lang-row button{padding:18px;border-radius:14px;border:2px solid var(--accent);background:var(--bg);color:var(--text);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer}
+.lang-row button:active{transform:scale(.98)}
+.info{color:var(--muted);margin:10px 0 0;font-size:.95rem}
+.score{font-size:2.6rem;font-weight:800;color:var(--accent);margin:8px 0}
+.row{display:flex;gap:10px;margin-top:16px}
+.row button{flex:1;padding:12px;border-radius:12px;border:0;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+.row button.alt{background:var(--bg);color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">Maths Quiz</h1>
+  <p class="brand"><span>Shubham Virat Maths</span></p>
+
+  <!-- Screen 1: language choice -->
+  <div class="card center" id="langScreen">
+    <p class="q" style="margin-top:0">भाषा चुनें / Choose Language</p>
+    <div class="lang-row">
+      <button id="langHi">हिन्दी</button>
+      <button id="langEn">English</button>
+    </div>
+  </div>
+
+  <!-- Screen 2: start -->
+  <div class="card center hidden" id="startScreen">
+    <p class="q" style="margin-top:0" id="startTitle"></p>
+    <p class="info" id="startInfo"></p>
+    <button class="btn" id="startBtn"></button>
+  </div>
+
+  <!-- Screen 3: quiz -->
+  <div class="hidden" id="quizArea">
+    <div class="timer" id="timer">03:00</div>
+    <div class="bar"><div id="prog"></div></div>
+    <div class="card" id="quizCard">
+      <div class="qno" id="qno"></div>
+      <div class="q" id="qtext"></div>
+      <div class="opts" id="opts"></div>
+      <div class="msg" id="msg"></div>
+      <button class="btn hide" id="nextBtn"></button>
+    </div>
+  </div>
+
+  <!-- Screen 4: result -->
+  <div class="card center hidden" id="resultCard">
+    <div id="resultLabel"></div>
+    <div class="score" id="finalScore"></div>
+    <p id="finalMsg" class="sub"></p>
+    <p class="brand"><span>Shubham Virat Maths</span></p>
+    <div class="row">
+      <button id="restartBtn"></button>
+      <button class="alt" id="shareBtn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOTAL_TIME = 180;
+
+const UI = {
+  hi: {
+    title: "गणित क्विज़",
+    startTitle: "क्विज़ शुरू करने के लिए तैयार हैं?",
+    startInfo: "10 प्रश्न · 3 मिनट · सही उत्तर पर हरा और गलत उत्तर पर लाल संकेत मिलेगा",
+    start: "शुरू करें",
+    qLabel: n => `प्रश्न ${n} / 10`,
+    next: "अगला प्रश्न →",
+    seeResult: "परिणाम देखें",
+    correct: "सही उत्तर! ✅",
+    wrong: "गलत उत्तर ❌",
+    correctAns: "सही उत्तर:",
+    resultLabel: "आपका स्कोर",
+    timeUp: "समय समाप्त! ",
+    restart: "फिर से खेलें",
+    share: "ग्रुप में शेयर करें",
+    shareCopy: "टेक्स्ट कॉपी करके ग्रुप में भेजें: ",
+    shareText: (s, t) => `Shubham Virat Maths के गणित क्विज़ में मैंने ${s}/${t} स्कोर किया। आप भी आज़माएँ!`,
+    msgHigh: "शानदार! आप तैयार हैं।",
+    msgMid: "अच्छा प्रयास। गलत प्रश्नों का अभ्यास करें।",
+    msgLow: "कोई बात नहीं। हल देखकर फिर से खेलें।",
+    tags: {Arithmetic: "अंकगणित", Advanced: "उन्नत"}
+  },
+  en: {
+    title: "Maths Quiz",
+    startTitle: "Ready to start the quiz?",
+    startInfo: "10 questions · 3 minutes · Green for correct, red for wrong",
+    start: "Start",
+    qLabel: n => `Question ${n} / 10`,
+    next: "Next →",
+    seeResult: "See result",
+    correct: "Correct ✅",
+    wrong: "Wrong ❌",
+    correctAns: "Correct answer:",
+    resultLabel: "Your score",
+    timeUp: "Time's up! ",
+    restart: "Play again",
+    share: "Share with group",
+    shareCopy: "Copy this text and send it to your group: ",
+    shareText: (s, t) => `I scored ${s}/${t} in the Shubham Virat Maths Quiz. Try it too!`,
+    msgHigh: "Excellent! You are well prepared.",
+    msgMid: "Good try. Practise the questions you got wrong.",
+    msgLow: "Don't worry. Review the solutions and try again.",
+    tags: {Arithmetic: "Arithmetic", Advanced: "Advanced"}
+  }
+};
+
+// Each question has Hindi (hi) and English (en) text, options, answer index, and explanations.
+const BANK = [
+  {l:"Arithmetic", hi:"A ने ₹6000 को पूरे 12 महीने के लिए, B ने 4 महीने बाद ₹9000 लगाए, और C ने 8 महीने बाद ₹12000 लगाए। कुल ₹64000 का लाभ हुआ। C का लाभ में हिस्सा कितना होगा?", en:"A invested ₹6000 for the full 12 months, B invested ₹9000 after 4 months, and C invested ₹12000 after 8 months. The total profit was ₹64000. What is C's share?", o:["₹12000","₹14000","₹16000","₹18000"], a:2, eh:"A = 6000×12 = 72000, B = 9000×8 = 72000, C = 12000×4 = 48000. अनुपात 3 : 3 : 2, अतः C = 64000 × 2/8 = ₹16000", ee:"A = 72000, B = 72000, C = 48000. Ratio 3 : 3 : 2, so C = 64000 × 2/8 = ₹16000"},
+  {l:"Arithmetic", hi:"A एक कार्य 12 दिन में और B वही कार्य 15 दिन में पूरा कर सकता है। दोनों पहले दिन A से शुरू करके, एक-एक दिन बारी-बारी से कार्य करते हैं। कार्य कितने दिन में पूरा होगा?", en:"A can finish a job in 12 days and B in 15 days. They work alternately, one day each, starting with A on day 1. In how many days will the job be finished?", o:["12","13","14","15"], a:2, eh:"दो दिन का कार्य = 1/12 + 1/15 = 3/20। 12 दिन में 9/10 कार्य। 13वें दिन (A) 5/60, 14वें दिन (B) 4/60, कुल पूरा", ee:"Two days = 3/20, so 12 days = 9/10. Day 13 (A) adds 5/60, day 14 (B) adds 4/60, which completes the job"},
+  {l:"Arithmetic", hi:"एक नाव धारा की दिशा में 30 km और धारा के विपरीत 18 km समान समय में चलती है। धारा की चाल 3 km/h है। शांत जल में नाव की चाल कितनी है?", en:"A boat covers 30 km downstream in the same time it takes to cover 18 km upstream. The stream runs at 3 km/h. What is the boat's speed in still water?", o:["9 km/h","12 km/h","15 km/h","18 km/h"], a:1, eh:"30/(b+3) = 18/(b−3) ⇒ 12b = 144 ⇒ b = 12 km/h", ee:"30/(b+3) = 18/(b−3) gives 12b = 144, so b = 12 km/h"},
+  {l:"Arithmetic", hi:"60 लीटर के एक बर्तन में दूध और पानी का अनुपात 5 : 1 है। इसमें से 12 लीटर मिश्रण निकालकर उतना ही पानी डाला जाता है। यह प्रक्रिया एक बार और दोहराई जाती है। अब बर्तन में कितने लीटर दूध बचा है?", en:"A 60-litre vessel has milk and water in the ratio 5 : 1. 12 litres of the mixture are removed and replaced with water. This is repeated once more. How many litres of milk remain?", o:["30","32","34","36"], a:1, eh:"पहली बार: दूध 50 − 10 = 40 लीटर। दूसरी बार: 40 − 12 × (40/60) = 40 − 8 = 32 लीटर", ee:"First time: 50 − 10 = 40 litres of milk. Second time: 40 − 12 × (40/60) = 40 − 8 = 32 litres"},
+  {l:"Arithmetic", hi:"दो रेलगाड़ियाँ P और Q से एक साथ एक-दूसरे की ओर चलती हैं। मिलने के बाद एक को Q पहुँचने में 9 घंटे और दूसरी को P पहुँचने में 4 घंटे लगते हैं। मिलने में कितने घंटे लगे?", en:"Two trains start at the same time from P and Q and move towards each other. After they meet, one takes 9 hours to reach Q and the other takes 4 hours to reach P. How many hours did they take to meet?", o:["4","5","6","7"], a:2, eh:"मिलने का समय = √(9 × 4) = 6 घंटे", ee:"Time to meet = √(9 × 4) = 6 hours"},
+  {l:"Advanced", hi:"यदि x + 1/x = 3 हो, तो x⁴ + 1/x⁴ का मान क्या होगा?", en:"If x + 1/x = 3, what is the value of x⁴ + 1/x⁴?", o:["41","45","47","49"], a:2, eh:"x² + 1/x² = 9 − 2 = 7, x⁴ + 1/x⁴ = 49 − 2 = 47", ee:"x² + 1/x² = 9 − 2 = 7, so x⁴ + 1/x⁴ = 49 − 2 = 47"},
+  {l:"Advanced", hi:"यदि tanθ = 2 हो, तो (sin³θ + cos³θ) / (sinθ + cosθ) का मान क्या होगा?", en:"If tanθ = 2, what is (sin³θ + cos³θ) / (sinθ + cosθ)?", o:["3/5","2/5","4/5","1/5"], a:0, eh:"sin³θ + cos³θ = (sinθ + cosθ)(1 − sinθcosθ)। sinθcosθ = 2/5, अतः 1 − 2/5 = 3/5", ee:"sin³θ + cos³θ = (sinθ + cosθ)(1 − sinθcosθ). With sinθcosθ = 2/5, the value is 3/5"},
+  {l:"Advanced", hi:"एक लंब वृत्तीय शंकु (cone) की त्रिज्या 6 cm और तिर्यक ऊँचाई (slant height) 10 cm है। उसका संपूर्ण पृष्ठीय क्षेत्रफल कितना होगा?", en:"A right circular cone has radius 6 cm and slant height 10 cm. What is its total surface area?", o:["60π cm²","72π cm²","96π cm²","120π cm²"], a:2, eh:"TSA = πr(r + l) = π × 6 × 16 = 96π cm²", ee:"TSA = πr(r + l) = π × 6 × 16 = 96π cm²"},
+  {l:"Advanced", hi:"वृत्त x² + y² − 6x + 4y − 12 = 0 की त्रिज्या कितनी है?", en:"What is the radius of the circle x² + y² − 6x + 4y − 12 = 0?", o:["4","5","6","7"], a:1, eh:"(x−3)² + (y+2)² = 25, अतः त्रिज्या = 5", ee:"(x−3)² + (y+2)² = 25, so radius = 5"},
+  {l:"Advanced", hi:"अंक 1, 2 और 3 का प्रयोग करके बिना पुनरावृत्ति के बने सभी तीन-अंकीय संख्याओं का योग क्या होगा?", en:"What is the sum of all three-digit numbers formed using the digits 1, 2 and 3 without repetition?", o:["1222","1332","1442","1552"], a:1, eh:"हर अंक हर स्थान पर 2 बार आता है। योग = 2 × (1+2+3) × 111 = 1332", ee:"Each digit appears twice in each place. Sum = 2 × (1+2+3) × 111 = 1332"}
+];
+
+let LANG = "hi";
+let QUESTIONS = [];
+let idx = 0, score = 0, answered = false, timeLeft = TOTAL_TIME, timerId = null;
+const $ = id => document.getElementById(id);
+
+function T(){ return UI[LANG]; }
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showOnly(id){
+  ["langScreen","startScreen","quizArea","resultCard"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+}
+
+function chooseLanguage(lang){
+  LANG = lang;
+  document.documentElement.lang = lang === "hi" ? "hi" : "en";
+  $("title").textContent = T().title;
+  $("startTitle").textContent = T().startTitle;
+  $("startInfo").textContent = T().startInfo;
+  $("startBtn").textContent = T().start;
+  showOnly("startScreen");
+}
+
+function updateTimer(){
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+  const s = String(timeLeft % 60).padStart(2, "0");
+  $("timer").textContent = m + ":" + s;
+  $("timer").classList.toggle("low", timeLeft <= 30);
+}
+
+function startTimer(){
+  clearInterval(timerId);
+  timeLeft = TOTAL_TIME;
+  updateTimer();
+  timerId = setInterval(() => {
+    timeLeft--;
+    updateTimer();
+    if (timeLeft <= 0){
+      clearInterval(timerId);
+      showResult();
+    }
+  }, 1000);
+}
+
+function startQuiz(){
+  QUESTIONS = shuffle(BANK);
+  idx = 0; score = 0;
+  showOnly("quizArea");
+  render();
+  startTimer();
+}
+
+function render(){
+  const item = QUESTIONS[idx];
+  answered = false;
+  $("qno").innerHTML = `${T().qLabel(idx+1)}<span class="tag">${T().tags[item.l]}</span>`;
+  $("qtext").textContent = LANG === "hi" ? item.hi : item.en;
+  $("prog").style.width = (idx/QUESTIONS.length*100) + "%";
+  $("msg").className = "msg";
+  $("msg").innerHTML = "";
+  $("nextBtn").classList.add("hide");
+  $("nextBtn").textContent = idx === QUESTIONS.length-1 ? T().seeResult : T().next;
+  const box = $("opts");
+  box.innerHTML = "";
+  item.o.forEach((text, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = text;
+    b.onclick = () => choose(i, b);
+    box.appendChild(b);
+  });
+}
+
+function choose(i, btn){
+  if (answered) return;
+  answered = true;
+  const item = QUESTIONS[idx];
+  const buttons = [...$("opts").children];
+  buttons.forEach(b => b.disabled = true);
+  buttons[item.a].classList.add("correct");
+  const msg = $("msg");
+  const expl = LANG === "hi" ? item.eh : item.ee;
+  if (i === item.a){
+    score++;
+    msg.className = "msg ok";
+    msg.innerHTML = T().correct + "<small>" + expl + "</small>";
+  } else {
+    btn.classList.add("wrong");
+    msg.className = "msg no";
+    msg.innerHTML = T().wrong + "<small>" + T().correctAns + " " + item.o[item.a] + "<br>" + expl + "</small>";
+  }
+  $("nextBtn").classList.remove("hide");
+}
+
+function next(){
+  idx++;
+  if (idx < QUESTIONS.length) render();
+  else showResult();
+}
+
+function showResult(){
+  clearInterval(timerId);
+  showOnly("resultCard");
+  $("prog").style.width = "100%";
+  $("resultLabel").textContent = T().resultLabel;
+  $("finalScore").textContent = score + " / " + QUESTIONS.length;
+  let m = score >= 8 ? T().msgHigh : score >= 5 ? T().msgMid : T().msgLow;
+  if (timeLeft <= 0) m = T().timeUp + m;
+  $("finalMsg").textContent = m;
+  $("restartBtn").textContent = T().restart;
+  $("shareBtn").textContent = T().share;
+}
+
+function share(){
+  const text = T().shareText(score, QUESTIONS.length);
+  if (navigator.share){
+    navigator.share({title:"Shubham Virat Maths", text}).catch(()=>{});
+  } else {
+    $("shareBtn").textContent = T().shareCopy + text;
+  }
+}
+
+$("langHi").onclick = () => chooseLanguage("hi");
+$("langEn").onclick = () => chooseLanguage("en");
+$("startBtn").onclick = startQuiz;
+$("nextBtn").onclick = next;
+$("restartBtn").onclick = startQuiz;
+$("shareBtn").onclick = share;
+</script>
+</body>
+</html>
